@@ -6,6 +6,8 @@ InfraMonitor is a lightweight, extensible health monitoring application designed
 > 
 > The code serves as a functional example of modern application design but should be thoroughly reviewed, secured, and adapted before use in any production environment.
 
+![img.png](docs/img.png)
+
 ## Core Features
 
 - Configuration-driven: Define all your monitors in a single, easy-to-read monitors.yml file.
@@ -44,13 +46,17 @@ The application follows the Hexagonal (Ports and Adapters) architecture. This cl
 
 - Adapters (Implementations):
 
-     - HttpChecker: An adapter that implements ServiceCheck to perform HTTP health checks.
+   - HttpChecker: An adapter that implements ServiceCheck to perform HTTP health checks.
 
-     - MonitorDefinitionLoader: An adapter that loads configuration from the YAML file on startup.
+   - ActuatorHealthChecker: Implements ServiceCheck (type: ACTUATOR_HEALTH) to poll a Spring Boot Actuator /health endpoint and verify its JSON status is "UP".
 
-     - MonitorRepository: An adapter for persistence (pluggable for in-memory or a real database).
+   - S3FileAgeChecker: Implements ServiceCheck (type: S3_FILE_AGE) to monitor an S3 bucket and ensure the most recent file is within a specified age limit, useful for verifying backups or ETL jobs. [See here](src/main/java/de/bytewright/infra/monitor/adapter/checkS3FileAge/S3FileAgeChecker.md).
 
-     - WebController: An adapter that exposes the status data to the Thymeleaf frontend.
+   - SslCertChecker: Implements ServiceCheck (type: SSL) to monitor cert status of a page. [See here](src/main/java/de/bytewright/infra/monitor/adapter/checkSSLCert/sslcert.md).
+
+   - TldChecker: Implements ServiceCheck (type: TLD) to check a primary URL and, upon failure, check a list of alternative URLs to help diagnose domain vs. provider issues.
+
+   - WebController: An adapter that exposes the status data to the Thymeleaf frontend.
 
 ## Getting Started
 
