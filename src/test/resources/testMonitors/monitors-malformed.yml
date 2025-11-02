@@ -1,0 +1,20 @@
+monitors:
+  - name: "Production API"
+    type: HTTP
+    schedule: "0 */5 * * * *"  # Every 5 minutes
+    retries: 3
+    retryDelay: 2000
+    timeout: 5000
+    config:
+      url: "https://api.example.com/health"
+      expectedStatus: 200
+
+  name: "Staging Frontend"
+  type: HTTP
+  schedule: "0 */10 * * * *"  # Every 10 minutes
+  retries: 2
+  retryDelay: 1000
+  timeout: 3000
+  config:
+    url: "https://staging.example.com/api/health"
+    expectedStatus: 200

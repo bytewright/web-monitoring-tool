@@ -1,0 +1,6 @@
+monitors:
+  - name: "Production API"
+    type: NONEXISTENT
+    schedule: "0 */5 * * * *"
+    config:
+      url: "https://api.example.com/"

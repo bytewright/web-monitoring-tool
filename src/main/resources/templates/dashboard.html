@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Dashboard</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dashboard-header h1 {
+            color: #60a5fa;
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+        }
+
+        .refresh-info {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .monitors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .monitor-card {
+            background: linear-gradient(145deg, #1e1e2e 0%, #16213e 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .monitor-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, currentColor, transparent);
+            opacity: 0.6;
+        }
+
+        .monitor-card.status-up::before {
+            color: #10b981;
+        }
+
+        .monitor-card.status-down::before {
+            color: #ef4444;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .monitor-card.status-unknown::before {
+            color: #64748b;
+        }
+
+        .monitor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            border-color: rgba(96, 165, 250, 0.3);
+        }
+
+        .monitor-header {
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .monitor-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .monitor-title a {
+            color: #e0e0e0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .monitor-title a:hover {
+            color: #60a5fa;
+        }
+
+        .status-icon {
+            font-size: 1.5rem;
+            display: inline-block;
+        }
+
+        .status-up .status-icon {
+            color: #10b981;
+            filter: drop-shadow(0 0 6px #10b981);
+        }
+
+        .status-down .status-icon {
+            color: #ef4444;
+            filter: drop-shadow(0 0 6px #ef4444);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-unknown .status-icon {
+            color: #64748b;
+        }
+
+        .monitor-type-badge {
+            background: rgba(96, 165, 250, 0.2);
+            color: #60a5fa;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .monitor-body {
+            padding: 20px;
+        }
+
+        .monitor-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 20px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #e0e0e0;
+            font-weight: 600;
+        }
+
+        .countdown {
+            color: #fb923c;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+
+        .response-time {
+            color: #10b981;
+        }
+
+        .alert-badge {
+            background: rgba(251, 146, 60, 0.2);
+            color: #fb923c;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+        }
+
+        .alert-badge.no-alerts {
+            background: rgba(100, 116, 139, 0.2);
+            color: #64748b;
+            border-color: rgba(100, 116, 139, 0.3);
+        }
+
+        .error-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            min-height: 60px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .error-box::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .error-box::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        .error-box::-webkit-scrollbar-thumb {
+            background: rgba(239, 68, 68, 0.5);
+            border-radius: 3px;
+        }
+
+        .error-label {
+            color: #fca5a5;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .error-text {
+            color: #fecaca;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .no-error {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .no-error .error-label {
+            color: #6ee7b7;
+        }
+
+        .no-error .error-text {
+            color: #86efac;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .monitors-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .monitor-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>🚀 System Monitor Dashboard</h1>
+            <meta http-equiv="refresh" content="60">
+            <div class="refresh-info">Auto-refresh in 60 seconds</div>
+        </div>
+
+        <div class="monitors-grid">
+            <div class="monitor-card"
+                 th:each="monitor : ${monitorStatuses}"
+                 th:classappend="${monitor.up ? 'status-up' : (monitor.down ? 'status-down' : 'status-unknown')}">
+
+                <div class="monitor-header">
+                    <h2 class="monitor-title">
+                        <span class="status-icon" th:switch="${monitor.status}">
+                            <span th:case="${T(de.bytewright.infra.monitor.adapter.api.model.MonitorStatus).UP}">✅</span>
+                            <span th:case="${T(de.bytewright.infra.monitor.adapter.api.model.MonitorStatus).DOWN}">❌</span>
+                            <span th:case="${T(de.bytewright.infra.monitor.adapter.api.model.MonitorStatus).UNKNOWN}">❓</span>
+                        </span>
+                        <a th:href="@{/monitor/{name}(name=${monitor.monitorName})}"
+                           th:text="${monitor.monitorName}">Production API</a>
+                    </h2>
+                    <span class="monitor-type-badge" th:text="${monitor.monitorType}">HTTP</span>
+                </div>
+
+                <div class="monitor-body">
+                    <div class="monitor-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Last </span>
+                            <span class="stat-value"
+                                  th:if="${monitor.lastCheckTime}"
+                                  th:text="${#temporals.format(monitor.lastCheckTime, 'dd/MM HH:mm:ss')}">
+                                25/10 17:01:00
+                            </span>
+                            <span class="stat-value" th:unless="${monitor.lastCheckTime}">N/A</span>
+                        </div>
+
+                        <div class="stat-item">
+                            <span class="stat-label">Response</span>
+                            <span class="stat-value response-time"
+                                  th:if="${monitor.status != T(de.bytewright.infra.monitor.adapter.api.model.MonitorStatus).UNKNOWN}"
+                                  th:text="${monitor.lastResponseTimeMs} + ' ms'">
+                                120 ms
+                            </span>
+                            <span class="stat-value"
+                                  th:if="${monitor.status == T(de.bytewright.infra.monitor.adapter.api.model.MonitorStatus).UNKNOWN}">
+                                N/A
+                            </span>
+                        </div>
+
+                        <div class="stat-item">
+                            <span class="stat-label">Next </span>
+                            <span class="stat-value countdown"
+                                  th:attr="data-next-check=${monitor.nextCheckTime}"
+                                  th:text="${#temporals.format(monitor.nextCheckTime, 'dd/MM HH:mm:ss')}">
+                                25/10 17:05:00
+                            </span>
+                        </div>
+
+                        <div class="stat-item">
+                            <span class="stat-label">Active Alerts</span>
+                            <span class="alert-badge"
+                                  th:classappend="${monitor.activeAlertCount == 0 ? 'no-alerts' : ''}"
+                                  th:text="${monitor.activeAlertCount}">
+                                0
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="error-box"
+                         th:classappend="${monitor.lastError != null and !monitor.lastError.isEmpty() ? '' : 'no-error'}">
+                        <div class="error-label"
+                             th:text="${monitor.lastError != null and !monitor.lastError.isEmpty() ? 'ERROR DETAILS' : 'STATUS'}">
+                            ERROR DETAILS
+                        </div>
+                        <div class="error-text"
+                             th:text="${monitor.lastError != null and !monitor.lastError.isEmpty() ? monitor.lastError : 'All systems operational'}">
+                            Connection timed out after 5000ms
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(monitorStatuses)}">
+            <div class="empty-state-icon">📊</div>
+            <h3>No monitors configured</h3>
+            <p style="color: #94a3b8;">Add monitors to start tracking your infrastructure</p>
+        </div>
+    </div>
+
+    <script>
+        function updateCountdowns() {
+            const countdownElements = document.querySelectorAll('.countdown');
+            const now = new Date();
+
+            countdownElements.forEach(el => {
+                const nextCheckStr = el.getAttribute('data-next-check');
+                if (!nextCheckStr) return;
+
+                const nextCheck = new Date(nextCheckStr);
+                const diff = nextCheck - now;
+
+                if (diff <= 0) {
+                    el.textContent = 'Checking now...';
+                    return;
+                }
+
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+
+                const hoursStr = String(hours).padStart(2, '0');
+                const minutesStr = String(minutes).padStart(2, '0');
+                const secondsStr = String(seconds).padStart(2, '0');
+
+                el.textContent = `${hoursStr}:${minutesStr}:${secondsStr}`;
+            });
+        }
+
+        updateCountdowns();
+        setInterval(updateCountdowns, 1000);
+    </script>
+</div>
+
+</body>
+</html>

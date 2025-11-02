@@ -1,0 +1,79 @@
+monitors:
+  - name: "META front page"
+    type: HTTP
+    schedule: "0 */5 * * * *"  # Every 5 minutes
+    retries: 3
+    retryDelayMs: 12222
+    timeoutMs: 5555
+    config:
+      url: "https://www.meta.com"
+      expectedStatus: [200]
+
+  - name: "NASA InSight: Mars Weather Service API"
+    type: HTTP
+    schedule: "0 */5 * * * *"  # Every 5 minutes
+    retries: 3
+    retryDelayMs: 10000
+    timeoutMs: 1000
+    config:
+      url: "https://api.nasa.gov/insight_weather/?api_key=DEMO_KEY&feedtype=json"
+      expectedStatus: [200]
+
+  - name: "Staging Frontend"
+    type: HTTP
+    schedule: "0 */10 * * * *"  # Every 10 minutes
+    retries: 2
+    retryDelayMs: 1000
+    timeoutMs: 3000
+    config:
+      url: "https://staging.example.com/api/health"
+      expectedStatus: [200]
+
+  - name: "Keycloak Auth"
+    type: KEYCLOAK
+    schedule: "0 */15 * * * *"  # Every 15 minutes
+    retries: 3
+    retryDelayMs: 3000
+    config:
+      url: "https://keycloak.example.com/realms/myrealm"
+
+  - name: "Domain Check"
+    type: TLD
+    schedule: "0 0 */6 * * *"  # Every 6 hours
+    timeoutMs: 5000
+    retries: 2
+    config:
+      url: "example.com"
+
+  - name: "Cert SLL Check"
+    type: SSL
+    schedule: "0 0 */6 * * *"  # Every 6 hours
+    timeoutMs: 5000
+    retries: 2
+    config:
+      url: "google.com"
+
+  - name: "Login Flow Test"
+    type: SELENIUM
+    schedule: "0 0 */2 * * *"  # Every 2 hours
+    timeoutMs: 30000
+    retries: 1
+    retryDelayMs: 5000
+    config:
+      url: "https://app.example.com/login"
+      seleniumConfig:
+        username: "test@example.com"
+        password: "testpass"
+        usernameSelector: "#username"
+        passwordSelector: "#password"
+        submitSelector: "#login-button"
+        successSelector: ".dashboard"
+
+  - name: "Storage File Age"
+    type: FILE_AGE
+    schedule: "0 0 8 * * *"  # Daily at 8am
+    timeoutMs: 5000
+    retries: 2
+    config:
+      url: "https://storage.example.com/api/files/backup.zip"
+      maxAgeHours: 24
